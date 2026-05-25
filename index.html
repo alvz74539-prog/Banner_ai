@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Generative Premium Banner</title>
+<style>
+    /* --- CONFIGURACIÓN GENERAL --- */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body, html {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #050515;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* --- CONTENEDOR PRINCIPAL --- */
+    .premium-banner {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 50%, #0f0c31 0%, #050515 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* --- LIENZO DE PARTICULAS (FONDO) --- */
+    canvas#neuralMatrix {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        opacity: 0.6;
+    }
+
+    /* --- INTERFAZ HUD FUTURISTA RECTANGULAR --- */
+    .hud-frame {
+        position: absolute;
+        width: 95%;
+        height: 90%;
+        border: 1px solid rgba(0, 242, 254, 0.15);
+        border-radius: 8px;
+        z-index: 2;
+        pointer-events: none;
+    }
+    .hud-frame::before {
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        width: 20px;
+        height: 20px;
+        border-top: 3px solid #00f2fe;
+        border-left: 3px solid #00f2fe;
+    }
+    .hud-frame::after {
+        content: '';
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        width: 20px;
+        height: 20px;
+        border-bottom: 3px solid #7f00ff;
+        border-right: 3px solid #7f00ff;
+    }
+
+    /* --- ESCENARIO CENTRAL --- */
+    .stage {
+        position: relative;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* --- ANILLOS DE ENERGÍA GIRATORIOS (HUD) --- */
+    .hud-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 2px dashed rgba(0, 242, 254, 0.4);
+        box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+        animation: rotateCW 20s linear infinite;
+    }
+    .ring-outer {
+        width: 320px;
+        height: 320px;
+        border: 1px double rgba(127, 0, 255, 0.3);
+        border-top: 3px solid #7f00ff;
+        animation: rotateCCW 15s linear infinite;
+    }
+    .ring-inner {
+        width: 240px;
+        height: 240px;
+        border: 2px dashed #00f2fe;
+        opacity: 0.7;
+    }
+
+    /* --- EL ANDROIDE DE IA (MUÑECO PROFESIONAL) --- */
+    .ai-cyborg {
+        position: absolute;
+        width: 120px;
+        height: 160px;
+        background: linear-gradient(180deg, #1a1936 0%, #0a091a 100%);
+        border: 2px solid rgba(0, 242, 254, 0.6);
+        border-radius: 60px 60px 40px 40px;
+        box-shadow: 0 0 30px rgba(0, 242, 254, 0.3), inset 0 0 15px rgba(127, 0, 255, 0.5);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 25px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .ai-cyborg:hover {
+        transform: scale(1.05) translateY(-5px);
+        border-color: #e100ff;
+        box-shadow: 0 0 50px rgba(225, 0, 255, 0.6);
+    }
+
+    /* El Visor / Ojo de la IA */
+    .cyborg-visor {
+        width: 80px;
+        height: 24px;
+        background: #050515;
+        border: 1px solid #00f2fe;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .cyborg-visor::before {
+        content: '';
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background-color: #00f2fe;
+        border-radius: 50%;
+        box-shadow: 0 0 15px #00f2fe, 0 0 30px #00f2fe;
+        animation: scanEye 3s ease-in-out infinite;
+    }
+
+    /* Detalles de circuitos mecánicos en el cuerpo */
+    .cyborg-core {
+        width: 16px;
+        height: 16px;
+        background: #7f00ff;
+        border-radius: 50%;
+        margin-top: 35px;
+        box-shadow: 0 0 15px #7f00ff;
+        animation: pulseCore 2s infinite alternate;
+    }
+    .cyborg-line {
+        width: 2px;
+        height: 25px;
+        background: linear-gradient(to bottom, #00f2fe, transparent);
+        margin-top: 5px;
+    }
+
+    /* --- NODOS DE CAPACIDAD GENERATIVA --- */
+    .node-track {
+        position: absolute;
+        width: 500px;
+        height: 200px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+    }
+    .ai-node {
+        width: 65px;
+        height: 65px;
+        background: rgba(15, 12, 49, 0.8);
+        border: 1px solid rgba(0, 242, 254, 0.4);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        pointer-events: auto;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .ai-node svg {
+        width: 24px;
+        height: 24px;
+        fill: #00f2fe;
+        margin-bottom: 4px;
+        transition: fill 0.3s ease;
+    }
+    .ai-node:hover {
+        border-color: #e100ff;
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(225, 0, 255, 0.4);
+    }
+    .ai-node:hover svg {
+        fill: #e100ff;
+    }
+
+    /* Animaciones individuales de flotación para los nodos */
+    .node-1 { animation: floatEffect 4s ease-in-out infinite; }
+    .node-2 { animation: floatEffect 4.5s ease-in-out infinite 1s; }
+    .node-3 { animation: floatEffect 5s ease-in-out infinite 0.5s; }
+    .node-4 { animation: floatEffect 3.8s ease-in-out infinite 1.5s; }
+
+    /* --- ANIMACIONES CSS --- */
+    @keyframes rotateCW {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    @keyframes rotateCCW {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(-360deg); }
+    }
+    @keyframes scanEye {
+        0%, 100% { transform: translateX(-25px); }
+        50% { transform: translateX(25px); }
+    }
+    @keyframes pulseCore {
+        0% { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 5px #7f00ff; }
+        100% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 20px #e100ff; }
+    }
+    @keyframes floatEffect {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-12px); }
+    }
+
+    /* Ocultar elementos si el espacio vertical en el banner es muy pequeño */
+    @media (max-height: 220px) {
+        .hud-ring, .hud-frame { display: none; }
+        .ai-cyborg { transform: scale(0.8); }
+        .ai-node { transform: scale(0.8); }
+    }
+</style>
+</head>
+<body>
+
+<div class="premium-banner">
+    <canvas id="neuralMatrix"></canvas>
+
+    <div class="hud-frame"></div>
+
+    <div class="stage">
+        <div class="hud-ring ring-outer"></div>
+        <div class="hud-ring ring-inner"></div>
+
+        <div class="ai-cyborg">
+            <div class="cyborg-visor"></div>
+            <div class="cyborg-core"></div>
+            <div class="cyborg-line"></div>
+        </div>
+
+        <div class="node-track">
+            <div style="display:flex; flex-direction:column; gap: 30px;">
+                <div class="ai-node node-1">
+                    <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    <span>ARTS</span>
+                </div>
+                <div class="ai-node node-2">
+                    <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+                    <span>CODE</span>
+                </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap: 30px;">
+                <div class="ai-node node-3">
+                    <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+                    <span>VIDEO</span>
+                </div>
+                <div class="ai-node node-4">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                    <span>AUDIO</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- SCRIPT DE LA RED NEURONAL DE FONDO ---
+    const canvas = document.getElementById('neuralMatrix');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = canvas.parentElement.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const dots = [];
+    const dotCount = 75;
+
+    for(let i=0; i<dotCount; i++) {
+        dots.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            vx: (Math.random() - 0.5) * 0.6,
+            vy: (Math.random() - 0.5) * 0.6,
+            r: Math.random() * 2 + 1
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(0, 242, 254, 0.6)";
+        
+        // Mover e ir dibujando puntos
+        dots.forEach(d => {
+            d.x += d.vx;
+            d.y += d.vy;
+
+            if(d.x < 0 || d.x > canvas.width) d.vx *= -1;
+            if(d.y < 0 || d.y > canvas.height) d.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI*2);
+            ctx.fill();
+        });
+
+        // Trazar las líneas de interconexión inteligente
+        ctx.lineWidth = 0.5;
+        for(let i=0; i<dotCount; i++) {
+            for(let j=i+1; j<dotCount; j++) {
+                const dist = Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
+                if(dist < 100) {
+                    ctx.strokeStyle = `rgba(127, 0, 255, ${1 - dist/100 * 0.4})`;
+                    ctx.beginPath();
+                    ctx.moveTo(dots[i].x, dots[i].y);
+                    ctx.lineTo(dots[j].x, dots[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(draw);
+    }
+    draw();
+</script>
+
+</body>
+</html>
